@@ -1,0 +1,51 @@
+ID,Category,Subcategory,Payload,Expected_Result,Description
+GEO_1,Address & Geo,Normal_Address,"22012 حسن Villages, آل عايضport, KY 50709",200 OK,Standard valid address string
+GEO_2,Address & Geo,Normal_Address,"8432 آل معيض Port Suite 031, New عبد اللطيف, IN 46927",200 OK,Standard valid address string
+GEO_3,Address & Geo,Postal_Logic,SW1A 1AA,200 OK,International alphanumeric postal code
+GEO_4,Address & Geo,Coordinate_Errors,"0.0, 0.0",200/400,Null Island coordinates
+GEO_5,Address & Geo,Coordinate_Errors,"NaN, NaN",400 Bad Request,Non-numeric coordinates
+NAME_1,Complex Names,Normal,الأستاذة هند آل عواض,200 OK,Random valid name
+NAME_2,Complex Names,Length,AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,400/422,Extremely long name (Buffer stress)
+NAME_3,Complex Names,Normal,السيدة تاليا العجلان,200 OK,Random valid name
+NAME_4,Complex Names,Visual,﷽,200 OK,Widest Unicode character
+NAME_5,Complex Names,Normal,Christine Steckel-Mies,200 OK,Random valid name
+DATE_1,Dates,Edge_Case,12/31/1969,400/200,Pre-epoch date
+DATE_2,Dates,Edge_Case,0000-00-00,400 Bad Request,Zero date logic
+DATE_3,Dates,Normal,2026-06-20T13:58:04.263857,200 OK,Valid ISO date
+DATE_4,Dates,Normal,2027-09-02T02:32:03.290087,200 OK,Valid ISO date
+DATE_5,Dates,Normal,2030-02-02T11:52:56.308207,200 OK,Valid ISO date
+MAIL_1,E-mail,Unicode,юзер@почта.рф,200 OK,Internationalized email (EAI)
+MAIL_2,E-mail,RFC_Strange,""" ""@example.org",200 OK,Valid but complex email
+MAIL_3,E-mail,Invalid,@missing-local.com,400 Bad Request,Non-RFC compliant email
+MAIL_4,E-mail,Invalid,a..b@ex.com,400 Bad Request,Non-RFC compliant email
+MAIL_5,E-mail,Normal,sidor2017@example.com,200 OK,Standard email
+FILE_1,File Metadata,Normal,at.docx,200 OK,Standard valid filename
+FILE_2,File Metadata,Normal,word.docx,200 OK,Standard valid filename
+FILE_3,File Metadata,Normal,environment.docx,200 OK,Standard valid filename
+FILE_4,File Metadata,Malicious_Name,../../../etc/passwd.png,403 Forbidden,Path traversal in filename
+FILE_5,File Metadata,Malicious_Name,<script>alert(1)</script>.png,400/403,XSS via filename
+FIN_1,Financial & Math,Overflow,9223372036854775807,400/500,64-bit Integer Overflow
+FIN_2,Financial & Math,Normal,99113.6,200 OK,Standard currency amount
+FIN_3,Financial & Math,Normal,99410.07,200 OK,Standard currency amount
+FIN_4,Financial & Math,Precision,0.289980185179852,200 OK,High precision float (Rounding check)
+FIN_5,Financial & Math,Precision,0.462560691240868,200 OK,High precision float (Rounding check)
+I18N_1,Internationalization,RTL_Layout,שלום,200 OK,Right-to-Left or complex script
+I18N_2,Internationalization,RTL_Layout,مرحبا,200 OK,Right-to-Left or complex script
+I18N_3,Internationalization,RTL_Layout,שלום (1),200 OK,Right-to-Left or complex script
+I18N_4,Internationalization,RTL_Layout,สวัสดี,200 OK,Right-to-Left or complex script
+I18N_5,Internationalization,Encoding_Stress,👩‍👩‍👧‍👧,200 OK,Multi-byte Emoji sequence
+NET_1,Network,Normal,8.8.8.8,200 OK,Valid Public IPv4
+NET_2,Network,IPv6,d9fb:7fd2:d89d:df45:6e74:6c4:bcd4:3e0b,200 OK,Valid IPv6 address
+NET_3,Network,SSRF_Internal,255.255.255.255,400 Bad Request,Broadcast address
+NET_4,Network,SSRF_Internal,127.0.0.1,403 Forbidden,Localhost (Loopback)
+NET_5,Network,Normal,8.8.8.8 (3),200 OK,Valid Public IPv4
+SEC_1,Security Payloads,XSS,<img onerror=alert(1)>,400/403,Client-side script injection
+SEC_2,Security Payloads,Traversal,../../../../etc/passwd,400/403,System file access attempt
+SEC_3,Security Payloads,Traversal,..\..\windows\win.ini,400/403,System file access attempt
+SEC_4,Security Payloads,SQLi,admin' --,400/403,Database query injection
+SEC_5,Security Payloads,Traversal,../../../../etc/passwd /* 811 */,400/403,System file access attempt
+TOK_1,UUID & Tokens,UUID_Logic,eae1b8415c6346b6bd8fc76272ad143a,200 OK,UUID without hyphens
+TOK_2,UUID & Tokens,UUID_Logic,aafc0f84-bb6c-4a0b-810b-4df6d7ee7036,200 OK,Standard UUID v4
+TOK_3,UUID & Tokens,Hash_ID,-1,400 Bad Request,Invalid or overflow ID value
+TOK_4,UUID & Tokens,JWT_Security,eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.payload.,401/403,JWT with 'alg: none'
+TOK_5,UUID & Tokens,JWT_Security,invalid.token.here,401 Unauthorized,Malformed JWT structure
